@@ -10,7 +10,7 @@
 //   GITHUB_APP_PRIVATE_KEY       inline App private key (instead of the path)
 //   GITHUB_INSTALLATION_ID       optional; found through the repo if missing
 //   GITHUB_TOKEN                 fallback bot token when no App is set
-//   GITHUB_REPO                  default: nebuff/Napture
+//   GITHUB_REPO                  default: Net-Capture/browser
 //   TURNSTILE_SITE_KEY    optional; both Turnstile keys must be set to enable
 //   TURNSTILE_SECRET_KEY  optional
 //   HOST / PORT           default: 0.0.0.0 / 8787

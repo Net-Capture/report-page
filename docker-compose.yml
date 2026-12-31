@@ -8,7 +8,7 @@ services:
       - .env
     environment:
       # Default repository when .env does not set GITHUB_REPO.
-      GITHUB_REPO: ${GITHUB_REPO:-nebuff/Napture}
+      GITHUB_REPO: ${GITHUB_REPO:-Net-Capture/browser}
       # Private key inside the container. The file is mounted read-only below.
       GITHUB_APP_PRIVATE_KEY_PATH: /run/secrets/app.pem
       HOST: 0.0.0.0

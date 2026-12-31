@@ -4,8 +4,8 @@
   // Step by step report form. All state stays in memory. User text is only
   // ever written with textContent, never innerHTML.
 
-  var DEFAULT_SECURITY_URL = 'https://github.com/nebuff/Napture/security/advisories/new';
-  var ISSUES_FALLBACK_URL = 'https://github.com/nebuff/Napture/issues';
+  var DEFAULT_SECURITY_URL = 'https://github.com/Net-Capture/browser/security/advisories/new';
+  var ISSUES_FALLBACK_URL = 'https://github.com/Net-Capture/browser/issues';
   var QUESTION_STEPS = 6;
 
   var STEP_ORDER = ['affected', 'security', 'kind', 'details', 'environment', 'contact', 'review', 'done'];
