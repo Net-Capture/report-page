@@ -7,6 +7,13 @@
   var DEFAULT_SECURITY_URL = 'https://github.com/Net-Capture/browser/security/advisories/new';
   var ISSUES_FALLBACK_URL = 'https://github.com/Net-Capture/browser/issues';
   var QUESTION_STEPS = 6;
+  // Napture version: X.X.X, with an optional -beta suffix.
+  var VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-beta)?$/;
+  // Any prefix of a valid version, used to filter typing and pasting.
+  var VERSION_PREFIX_PATTERN = /^\d*(?:\.\d*){0,2}(?:-(?:b(?:e(?:t(?:a)?)?)?)?)?$/;
+  // Napture adds its name, version and system to the user agent, for example:
+  // "... Chrome/160.0.8195.45 Safari/537.36 Napture/0.29.0 (Linux Fedora 41)"
+  var NAPTURE_UA_PATTERN = /\bNapture\/(\d+\.\d+\.\d+(?:-beta)?)\s*\(([^()]+)\)/;
 
   var STEP_ORDER = ['affected', 'security', 'kind', 'details', 'environment', 'contact', 'review', 'done'];
   var REVIEW_INDEX = 6;
@@ -37,6 +44,17 @@
 
   function trimmedLength(value) {
     return typeof value === 'string' ? value.trim().length : 0;
+  }
+
+  // Keeps only characters that can still become a valid version.
+  function cleanVersionInput(value) {
+    var text = String(value == null ? '' : value).toLowerCase();
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var next = out + text.charAt(i);
+      if (VERSION_PREFIX_PATTERN.test(next)) out = next;
+    }
+    return out;
   }
 
   var form = $('report-form');
@@ -84,6 +102,7 @@
   };
   var turnstileWidgetId = null;
   var turnstileScriptState = 'idle';
+  var autoFillTried = false;
 
   // ---- Status line -------------------------------------------------------
 
@@ -127,8 +146,9 @@
 
     if (name === 'environment') {
       if (!state.versionUnsure) {
-        var versionLength = trimmedLength(state.version);
-        if (versionLength < 1 || versionLength > LIMITS.versionMax) return false;
+        var version = state.version.trim();
+        if (version.length < 1 || version.length > LIMITS.versionMax) return false;
+        if (!VERSION_PATTERN.test(version)) return false;
       }
       var osLength = trimmedLength(state.os);
       return osLength >= LIMITS.osMin && osLength <= LIMITS.osMax;
@@ -210,6 +230,7 @@
 
     if (!opts.keepStatus) clearStatus();
     if (STEP_ORDER[index] === 'details') applyKind();
+    if (STEP_ORDER[index] === 'environment') autoFillFromNapture();
     if (STEP_ORDER[index] === 'review') renderReview();
 
     updateProgress();
@@ -229,6 +250,44 @@
     if (!opts.noScroll && window.scrollY > 48) {
       window.scrollTo(0, 0);
     }
+  }
+
+  // ---- Napture auto-fill --------------------------------------------------
+
+  // Read the version and system from the Napture user agent. Returns null when
+  // the browser is not Napture or does not send the token. Never throws and
+  // never shows an error: without the token the user fills the fields by hand.
+  function readNaptureInfo() {
+    try {
+      var agent = window.navigator && window.navigator.userAgent;
+      if (typeof agent !== 'string') return null;
+      var match = agent.match(NAPTURE_UA_PATTERN);
+      if (!match) return null;
+      var version = match[1].trim();
+      var os = match[2].trim().slice(0, LIMITS.osMax);
+      if (!VERSION_PATTERN.test(version) || trimmedLength(os) < LIMITS.osMin) return null;
+      return { version: version, os: os };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Runs once when step 5 opens. Only empty fields are filled, so the user can
+  // still edit the version, the OS or the "I'm not sure" check afterward.
+  function autoFillFromNapture() {
+    if (autoFillTried) return;
+    autoFillTried = true;
+    var info = readNaptureInfo();
+    if (!info) return;
+    if (trimmedLength(state.version) === 0) {
+      state.version = info.version;
+      $('version').value = info.version;
+    }
+    if (trimmedLength(state.os) === 0) {
+      state.os = info.os;
+      $('os').value = info.os;
+    }
+    refresh();
   }
 
   // ---- Choice cards -------------------------------------------------------
@@ -320,7 +379,10 @@
   });
 
   $('version').addEventListener('input', function (event) {
-    state.version = event.target.value;
+    var raw = event.target.value;
+    var cleaned = cleanVersionInput(raw);
+    if (cleaned !== raw) event.target.value = cleaned;
+    state.version = cleaned;
     refresh();
   });
 
@@ -629,6 +691,7 @@
   function resetAll() {
     form.reset();
     state = freshState();
+    autoFillTried = false;
     turnstileWidgetId = null;
 
     Array.prototype.forEach.call(form.querySelectorAll('.option-btn'), function (btn) {

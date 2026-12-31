@@ -123,11 +123,6 @@ main {
   margin-bottom: var(--nb-space-9);
 }
 
-.report-eyebrow {
-  height: auto;
-  padding: var(--nb-space-2) var(--nb-space-5);
-}
-
 .page-title {
   font-family: var(--nb-font-display);
   font-size: var(--nb-text-3xl);
@@ -173,7 +168,9 @@ main {
 
 .step-label {
   height: auto;
-  padding: var(--nb-space-2) var(--nb-space-5);
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .progress-dots {
@@ -454,10 +451,6 @@ p.nb-error,
   max-width: 100%;
 }
 
-.policy-note {
-  margin-top: var(--nb-space-2);
-}
-
 /* Review */
 .review-list {
   display: flex;
@@ -471,10 +464,9 @@ p.nb-error,
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--nb-space-6);
-  background: var(--nb-bg-input-soft);
-  border: 1px solid var(--nb-border-subtle);
-  border-radius: var(--nb-radius-lg);
-  padding: var(--nb-space-5) var(--nb-space-6);
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .review-body {
